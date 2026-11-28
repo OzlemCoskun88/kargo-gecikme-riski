@@ -224,6 +224,8 @@ def check_inputs(s: Siparis) -> list[str]:
         elif pd.notna(s.approval_hours) and s.approval_hours > gun * 24:
             errs.append("Ödeme onay süresi, siparişten kargoya teslime kadar geçen süreden uzun olamaz "
                         "(ödeme onaylanmadan gönderi kargoya verilemez).")
+    if pd.notna(s.approval_hours) and s.approval_hours < 0:
+        errs.append("Ödeme onayı sipariş anından önce olamaz.")
     if s.price <= 0:
         errs.append("Ürün tutarı sıfırdan büyük olmalıdır.")
     return errs

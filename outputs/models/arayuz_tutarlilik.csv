@@ -1,0 +1,61 @@
+﻿degisken,uyusmayan_siparis,en_buyuk_fark
+approval_hours,0,0.0
+cstate_hist_avg_days,0,4.973799150320701e-14
+cstate_hist_avg_days_h,0,4.973799150320701e-14
+cstate_hist_late_rate,0,0.0
+cstate_hist_late_rate_h,0,0.0
+customer_state,0,0.0
+days_to_peak,0,0.0
+distance_km,0,0.0
+freight_ratio,0,0.0
+glob_hist_late_rate,0,0.0
+glob_hist_late_rate_h,0,0.0
+handover_days,0,0.0
+handover_late,0,0.0
+is_peak_season,0,0.0
+is_weekend,0,0.0
+log_distance,0,0.0
+main_category,0,0.0
+max_weight_g,0,0.0
+mean_photos,0,0.0
+n_items,0,0.0
+n_sellers,0,0.0
+payment_installments,0,0.0
+payment_type,0,0.0
+payment_value,0,0.0
+platform_orders_7d,0,0.0
+promised_days,0,0.0
+purchase_dow,0,0.0
+purchase_hour,0,0.0
+purchase_month,0,0.0
+remaining_days_at_handover,0,1.4210854715202004e-14
+route_hist_avg_days,0,1.7053025658242404e-13
+route_hist_avg_days_h,0,1.6697754290362354e-13
+route_hist_late_rate,0,0.0
+route_hist_late_rate_h,0,0.0
+route_hist_n,0,0.0
+route_hist_n_h,0,0.0
+same_state,0,0.0
+seller_age_days,0,0.0
+seller_hist_avg_days,0,1.9895196601282805e-13
+seller_hist_avg_days_h,0,1.9895196601282805e-13
+seller_hist_late_rate,0,0.0
+seller_hist_late_rate_h,0,0.0
+seller_hist_n,0,0.0
+seller_hist_n_h,0,0.0
+seller_orders_30d,0,0.0
+seller_prev_orders,0,0.0
+seller_state,0,0.0
+shipping_limit_days,0,0.0
+total_freight,0,0.0
+total_price,0,0.0
+total_volume_cm3,0,0.0
+total_weight_g,0,0.0
+SKOR Aşama 1 LightGBM,0,0.0
+SKOR Aşama 1 LogisticRegression,0,8.43769498715119e-15
+SKOR Aşama 1 RandomForest,0,2.220446049250313e-16
+SKOR Aşama 1 XGBoost,0,0.0
+SKOR Aşama 2 LightGBM,0,0.0
+SKOR Aşama 2 LogisticRegression,0,6.827871601444713e-15
+SKOR Aşama 2 RandomForest,0,2.220446049250313e-16
+SKOR Aşama 2 XGBoost,0,0.0

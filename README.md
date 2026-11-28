@@ -4,7 +4,7 @@ Bu depo, "Makine Öğrenmesi ve Açıklanabilir Yapay Zekâ Yöntemleriyle Kargo
 
 Arayüz, bir gönderinin sipariş anındaki (Aşama 1) ve kargoya teslim anındaki (Aşama 2) gecikme risk skorunu ve bu skora en çok katkıda bulunan değişkenleri SHAP değerleriyle gösterir.
 
-**Araştırma prototipidir.** Modeller Olist veri setiyle (2016–2018) eğitilmiştir. Satıcı, güzergâh, alıcı eyaleti ve platform geçmişi ile yoğunluk bilgileri, not defterindeki tanımlarla ve yalnızca tahmin anından önceki siparişlerden hesaplanır (Aşama 1 için sipariş anı, Aşama 2 için kargoya teslim anı). Bu nedenle sipariş tarihi 01.01.2017–01.08.2018 aralığıyla sınırlıdır. Uygulama canlı operasyon verisiyle çalışmaz. Gösterilen değer kalibre edilmiş bir olasılık değil, göreli bir model risk skorudur; farklı aşama ve modellerin skorları doğrudan karşılaştırılamaz. ORTA risk düzeyi (eşiğin yarısı ile eşik arası) yalnızca arayüzde kullanılan sezgisel bir ara banttır.
+**Araştırma prototipidir.** Modeller Olist veri setiyle (2016–2018) eğitilmiştir. Satıcı, güzergâh, alıcı eyaleti ve platform geçmişi ile yoğunluk bilgileri, not defterindeki tanımlarla ve yalnızca tahmin anından önceki siparişlerden hesaplanır (Aşama 1 için sipariş anı, Aşama 2 için kargoya teslim anı). Modeller Aralık 2017'ye kadarki siparişlerle eğitilip Ocak–Mart 2018 siparişleriyle seçildiği için sipariş tarihi yalnızca test dönemiyle (01.04.2018–31.07.2018) sınırlıdır. Böylece her tahmin, modelin görmediği bir dönem için yapılan bağımsız, ileriye dönük bir tahmindir. Uygulama canlı operasyon verisiyle çalışmaz. Gösterilen değer kalibre edilmiş bir olasılık değil, göreli bir model risk skorudur; farklı aşama ve modellerin skorları doğrudan karşılaştırılamaz. ORTA risk düzeyi (eşiğin yarısı ile eşik arası) yalnızca arayüzde kullanılan sezgisel bir ara banttır.
 
 ## Çalıştırma
 
@@ -18,7 +18,7 @@ streamlit run app/streamlit_app.py
 - `app/streamlit_app.py`: arayüz
 - `src/kargo/`: özellik hesaplama ve SHAP açıklama kodu
 - `outputs/models/app_bundle.joblib`: eğitilmiş 8 model (2 aşama × 4 yöntem), geçmiş hesabı için sipariş ve teslimat zaman çizelgesi ve test döneminden örnek siparişler
-- `outputs/models/arayuz_*.csv`: arayüz testlerinin sonuçları (10 000 siparişte not defteriyle birebir tutarlılık, 38 birim testi, 15 uçtan uca test)
+- `outputs/models/arayuz_*.csv`: arayüz testlerinin sonuçları (10 000 siparişte not defteriyle birebir tutarlılık, 40 birim testi, 15 uçtan uca test)
 
 ## Veri kaynağı ve lisans
 

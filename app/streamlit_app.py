@@ -76,7 +76,9 @@ with st.sidebar:
 st.title("📦 Kargo Gönderisi Gecikme Riski")
 st.caption("Araştırma prototipi. Modeller Olist veri setiyle (2016–2018) eğitilmiştir. Satıcı, güzergâh, eyalet ve "
            "platform geçmişi, not defterindeki tanımlarla ve yalnızca tahmin anından önceki siparişlerden hesaplanır "
-           "(Aşama 1 için sipariş anı, Aşama 2 için kargoya teslim anı). Uygulama canlı operasyon verisiyle çalışmaz.")
+           "(Aşama 1 için sipariş anı, Aşama 2 için kargoya teslim anı). Modeller Aralık 2017’ye kadarki siparişlerle eğitilip "
+           "Ocak–Mart 2018 ile seçildiğinden, tahminler yalnızca test dönemi (Nisan–Temmuz 2018) için yapılır. "
+           "Uygulama canlı operasyon verisiyle çalışmaz.")
 
 
 # ---------------- Sonuç kartı ----------------
@@ -160,7 +162,9 @@ with tab1:
     with c2:
         st.markdown("##### Sipariş")
         d = st.date_input("Sipariş tarihi", DMAX, min_value=DMIN, max_value=DMAX, format="DD.MM.YYYY",
-                          help=f"{fmt_d(DMIN)}–{fmt_d(DMAX)} arası. Geçmiş bilgiler bu tarihe göre hesaplanır.")
+                          help=f"Yalnızca test dönemi ({fmt_d(DMIN)}–{fmt_d(DMAX)}). Modeller Aralık 2017'ye kadarki siparişlerle "
+                               "eğitilip Ocak–Mart 2018 ile seçildiği için, daha önceki bir tarih için yapılan tahmin "
+                               "bağımsız (ileriye dönük) olmaz. Geçmiş bilgiler bu tarihe göre hesaplanır.")
         h = st.slider("Sipariş saati", 0, 23, 14)
         promised = st.number_input("Söz verilen teslim süresi (gün)", 1, 90, int(round(med.promised_days)))
         ship_limit = st.number_input("Satıcının kargoya verme süresi (gün)", 0.0, 30.0,
@@ -205,8 +209,8 @@ with tab1:
 
     hatalar = check_inputs(siparis)
     if not (DMIN <= d <= DMAX):  # tarih kutusu aralık dışı değeri yine de iletebilir
-        hatalar.insert(0, f"Sipariş tarihi {fmt_d(DMIN)} ile {fmt_d(DMAX)} arasında olmalıdır. Bu aralığın dışında "
-                          "geçmiş bilgiler ya da eğitim verisi yeterli değildir.")
+        hatalar.insert(0, f"Sipariş tarihi test dönemi içinde ({fmt_d(DMIN)}–{fmt_d(DMAX)}) olmalıdır. Daha önceki "
+                          "tarihler modellerin eğitim ve doğrulama dönemine girer; sonraki tarihler için veri yoktur.")
     for e in hatalar:
         st.error(e)
     if st.button("Gecikme riskini hesapla", type="primary", disabled=bool(hatalar)):

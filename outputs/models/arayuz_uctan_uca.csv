@@ -1,0 +1,16 @@
+﻿test,gecti
+Test döneminin ilk günü (01.04.2018) girilebiliyor,True
+"Doğrulama dönemindeki tarih (15.03.2018) reddediliyor: alan hata veriyor, uygulamaya iletilmiyor",True
+Kargoya teslim siparişten önceyse hata gösteriliyor ve düğme kapalı,True
+Ödeme onayı kargoya teslimden sonraysa hata gösteriliyor ve düğme kapalı,True
+"Yeni gönderi, 02.04.2018, Doğrulamada en başarılı model (önerilen): iki aşama sonucu hatasız",True
+"Örnek sipariş sekmesi, Doğrulamada en başarılı model (önerilen): hatasız",True
+"Yeni gönderi, 02.04.2018, Lojistik Regresyon: iki aşama sonucu hatasız",True
+"Örnek sipariş sekmesi, Lojistik Regresyon: hatasız",True
+"Yeni gönderi, 02.04.2018, Random Forest: iki aşama sonucu hatasız",True
+"Örnek sipariş sekmesi, Random Forest: hatasız",True
+"Yeni gönderi, 02.04.2018, XGBoost: iki aşama sonucu hatasız",True
+"Örnek sipariş sekmesi, XGBoost: hatasız",True
+"Yeni gönderi, 02.04.2018, LightGBM: iki aşama sonucu hatasız",True
+"Örnek sipariş sekmesi, LightGBM: hatasız",True
+Model karşılaştırması sekmesi hatasız,True

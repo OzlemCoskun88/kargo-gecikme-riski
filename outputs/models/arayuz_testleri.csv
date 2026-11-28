@@ -1,0 +1,41 @@
+﻿test,gecti,ayrinti
+"Sızıntı yok (10.03.2017; Aşama 1, sipariş anından sonrası bozuldu): geçmiş/yoğunluk değişkenleri değişmiyor",True,
+"Sızıntı yok (10.03.2017; her iki aşama, kargoya teslim anından sonrası bozuldu): geçmiş/yoğunluk değişkenleri değişmiyor",True,
+"Sızıntı yok (10.01.2018; Aşama 1, sipariş anından sonrası bozuldu): geçmiş/yoğunluk değişkenleri değişmiyor",True,
+"Sızıntı yok (10.01.2018; her iki aşama, kargoya teslim anından sonrası bozuldu): geçmiş/yoğunluk değişkenleri değişmiyor",True,
+"Sızıntı yok (01.06.2018; Aşama 1, sipariş anından sonrası bozuldu): geçmiş/yoğunluk değişkenleri değişmiyor",True,
+"Sızıntı yok (01.06.2018; her iki aşama, kargoya teslim anından sonrası bozuldu): geçmiş/yoğunluk değişkenleri değişmiyor",True,
+"Kontrol: geçmiş (öncesi) bozulunca geçmiş değişkenleri değişiyor, yani test sızıntıyı yakalayabilir",True,
+Geçmiş değişkenler bağımsız pandas hesabıyla aynı (Aşama 1),True,
+Geçmiş değişkenler bağımsız pandas hesabıyla aynı (Aşama 2),True,
+Aşama 2 geçmişi kargoya teslim anına göre ayrı hesaplanıyor (Aşama 1'den farklı),True,"n1=1125, n2=1182"
+Tarih aralığı yalnızca test dönemi (01.04.2018-31.07.2018),True,01.04.2018-31.07.2018
+01.04.2018 Aşama 1 Lojistik Regresyon: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.293, SHAP toplamı=-0.8795, beklenen=-0.8795"
+01.04.2018 Aşama 1 Random Forest: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.404, SHAP toplamı=0.4041, beklenen=0.4041"
+01.04.2018 Aşama 1 XGBoost: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.667, SHAP toplamı=0.6926, beklenen=0.6926"
+01.04.2018 Aşama 1 LightGBM: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.714, SHAP toplamı=0.9147, beklenen=0.9147"
+01.04.2018 Aşama 2 Lojistik Regresyon: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.833, SHAP toplamı=1.6074, beklenen=1.6074"
+01.04.2018 Aşama 2 Random Forest: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.491, SHAP toplamı=0.4915, beklenen=0.4915"
+01.04.2018 Aşama 2 XGBoost: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.861, SHAP toplamı=1.8240, beklenen=1.8240"
+01.04.2018 Aşama 2 LightGBM: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.694, SHAP toplamı=0.8208, beklenen=0.8208"
+15.06.2018 Aşama 1 Lojistik Regresyon: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.218, SHAP toplamı=-1.2769, beklenen=-1.2769"
+15.06.2018 Aşama 1 Random Forest: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.417, SHAP toplamı=0.4166, beklenen=0.4166"
+15.06.2018 Aşama 1 XGBoost: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.657, SHAP toplamı=0.6495, beklenen=0.6495"
+15.06.2018 Aşama 1 LightGBM: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.688, SHAP toplamı=0.7921, beklenen=0.7921"
+15.06.2018 Aşama 2 Lojistik Regresyon: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.789, SHAP toplamı=1.3210, beklenen=1.3210"
+15.06.2018 Aşama 2 Random Forest: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.438, SHAP toplamı=0.4384, beklenen=0.4384"
+15.06.2018 Aşama 2 XGBoost: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.790, SHAP toplamı=1.3233, beklenen=1.3233"
+15.06.2018 Aşama 2 LightGBM: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.669, SHAP toplamı=0.7020, beklenen=0.7020"
+31.07.2018 Aşama 1 Lojistik Regresyon: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.226, SHAP toplamı=-1.2328, beklenen=-1.2328"
+31.07.2018 Aşama 1 Random Forest: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.413, SHAP toplamı=0.4135, beklenen=0.4135"
+31.07.2018 Aşama 1 XGBoost: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.675, SHAP toplamı=0.7292, beklenen=0.7292"
+31.07.2018 Aşama 1 LightGBM: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.697, SHAP toplamı=0.8314, beklenen=0.8314"
+31.07.2018 Aşama 2 Lojistik Regresyon: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.789, SHAP toplamı=1.3173, beklenen=1.3173"
+31.07.2018 Aşama 2 Random Forest: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.470, SHAP toplamı=0.4696, beklenen=0.4696"
+31.07.2018 Aşama 2 XGBoost: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.830, SHAP toplamı=1.5888, beklenen=1.5888"
+31.07.2018 Aşama 2 LightGBM: skor geçerli ve SHAP toplamı tutuyor,True,"skor=0.685, SHAP toplamı=0.7767, beklenen=0.7767"
+Kargoya teslim sipariş anından önceyse hata veriliyor,True,
+Ödeme onayı kargoya teslimden sonraysa hata veriliyor,True,
+Ödeme onay süresi negatifse hata veriliyor,True,
+Geçerli girişte hata verilmiyor,True,
+LR SHAP arka planı 2.000 sipariş,True,
