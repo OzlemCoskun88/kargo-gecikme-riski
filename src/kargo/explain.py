@@ -35,3 +35,16 @@ def top_reasons(expl_row: shap.Explanation, cat_features: list[str], k: int = 6)
     s = s.reindex(s.abs().sort_values(ascending=False).index)[:k]
     return pd.DataFrame({"değişken": s.index, "katkı": s.values,
                          "yön": np.where(s.values > 0, "riski artırıyor", "riski azaltıyor")})
+
+
+def group_onehot_matrix(values: np.ndarray, names, cat_features: list[str]) -> pd.DataFrame:
+    """Sipariş düzeyinde birleştirme: her siparişte bir kategorik değişkenin one-hot sütunlarına ait
+    İŞARETLİ SHAP değerleri toplanır (yerel açıklamayla aynı tanım). Küresel önem bu tablonun
+    mutlak değerlerinin ortalamasıdır: group_onehot_matrix(...).abs().mean()."""
+    frame = pd.DataFrame(values, columns=list(names))
+    def base(name):
+        for c in cat_features:
+            if name == c or name.startswith(c + "_"):
+                return c
+        return name
+    return frame.T.groupby(frame.columns.map(base)).sum().T

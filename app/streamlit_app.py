@@ -16,7 +16,7 @@ import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
 from kargo.arayuz import (ASAMA_AD, ASAMALAR, GLOB, MODEL_AD, NEW_SELLER, ONERI, STRATEJI_AD,  # noqa: E402
-                          Siparis, build_frame, predict_explain, risk_level, shap_scale, zip_distance)
+                          Siparis, build_frame, check_inputs, predict_explain, risk_level, shap_scale, tr, zip_distance)
 from kargo.config import MODEL_DIR  # noqa: E402
 
 st.set_page_config(page_title="Kargo Gecikme Riski", page_icon="📦", layout="wide")
@@ -37,7 +37,8 @@ except FileNotFoundError:
 L = B["lookups"]
 med = L["medians"]
 sellers = L["seller"].sort_values("seller_prev_orders", ascending=False).head(2000)
-as_of = pd.Timestamp(L["as_of"]).strftime("%d.%m.%Y")
+DMIN, DMAX = (pd.Timestamp(x).date() for x in B["date_range"])
+fmt_d = lambda x: x.strftime("%d.%m.%Y")  # noqa: E731
 
 
 def tr_num(x, d=2):
@@ -63,13 +64,19 @@ with st.sidebar:
         "- **Model risk skoru** 0–1 arasında bir puandır. Model olasılıkları kalibre edilmediği için "
         "skor, gerçek gecikme olasılığı olarak değil, gönderileri riske göre sıralamaya yarayan göreli bir değer olarak okunmalıdır.\n"
         "- **Karar eşiği** her model için doğrulama döneminde F1'i en yüksek yapan değerdir. "
-        "Skor eşiğin üstündeyse **YÜKSEK**, eşiğin yarısı ile eşik arasındaysa **ORTA**, altındaysa **DÜŞÜK** risk gösterilir.\n"
+        "Skor eşiğin üstündeyse **YÜKSEK** risk gösterilir. **ORTA** düzey (eşiğin yarısı ile eşik arası) analizde "
+        "kullanılmamış, yalnızca arayüzde eşiğe yaklaşan gönderileri ayırt etmek için **sezgisel** olarak tanımlanmıştır; "
+        "eşiğin yarısının altı **DÜŞÜK** gösterilir.\n"
+        "- Farklı aşamalarda ve farklı yöntemlerle üretilen skorlar **doğrudan karşılaştırılamaz**. Modeller farklı "
+        "sınıf ağırlıkları, örnekleme stratejileri ve eşiklerle eğitilmiştir; her skor kendi modelinin karar eşiğiyle "
+        "birlikte değerlendirilmelidir.\n"
         "- **SHAP katkıları** modelin bu tahmine hangi bilgiler üzerinden ulaştığını gösterir. "
         "Gecikmenin nedenini değil, tahmine katkıyı ifade eder.")
 
 st.title("📦 Kargo Gönderisi Gecikme Riski")
-st.caption(f"Araştırma prototipi. Modeller Olist veri setiyle (2016–2018) eğitilmiştir; satıcı, güzergâh ve eyalet "
-           f"geçmiş performansları {as_of} itibarıyla hesaplanmıştır. Uygulama canlı operasyon verisiyle çalışmaz.")
+st.caption("Araştırma prototipi. Modeller Olist veri setiyle (2016–2018) eğitilmiştir. Satıcı, güzergâh, eyalet ve "
+           "platform geçmişi, not defterindeki tanımlarla ve yalnızca tahmin anından önceki siparişlerden hesaplanır "
+           "(Aşama 1 için sipariş anı, Aşama 2 için kargoya teslim anı). Uygulama canlı operasyon verisiyle çalışmaz.")
 
 
 # ---------------- Sonuç kartı ----------------
@@ -108,9 +115,9 @@ def sonuc(col, asama, frame, gercek=None):
 
 
 def aciklama_notu():
-    st.caption("Kırmızı çubuklar riski artıran, yeşil çubuklar riski azaltan katkılardır. "
-               f"*{GLOB}* arayüzde her sipariş için aynı değeri aldığından sabit bir düzeltme terimi gibi davranır "
-               "(bkz. raporda Bölüm 4.4).")
+    st.caption("Kırmızı çubuklar riski artıran, yeşil çubuklar riski azaltan katkılardır. İki aşamanın skorları "
+               "farklı modellerden geldiği için birbirleriyle değil, her biri kendi karar eşiğiyle karşılaştırılmalıdır. "
+               f"*{GLOB}* zamanla yavaş değiştiği için Bölüm 4.4'te açıklandığı gibi bir düzeltme terimi gibi davranır.")
 
 
 tab1, tab2, tab3 = st.tabs(["📝 Yeni gönderi", "📋 Veri setinden örnek sipariş", "📊 Model karşılaştırması"])
@@ -125,8 +132,7 @@ with tab1:
             if sid == NEW_SELLER:
                 return "Yeni / listede olmayan satıcı"
             r = sellers.loc[sid]
-            rate = f"gecikme %{100 * r.hist_late_rate:.1f}" if pd.notna(r.hist_late_rate) else "teslim geçmişi yok"
-            return f"{sid[:8]}… · {r.seller_state} · {int(r.seller_prev_orders)} sipariş · {rate}"
+            return f"{sid[:8]}… · {r.seller_state} · veri setinde {int(r.seller_prev_orders)} sipariş"
 
         seller_id = st.selectbox("Satıcı (sipariş hacmine göre sıralı)", [NEW_SELLER] + sellers.index.tolist(),
                                  format_func=seller_label)
@@ -153,7 +159,8 @@ with tab1:
 
     with c2:
         st.markdown("##### Sipariş")
-        d = st.date_input("Sipariş tarihi", date(2018, 8, 1), format="DD.MM.YYYY")
+        d = st.date_input("Sipariş tarihi", DMAX, min_value=DMIN, max_value=DMAX, format="DD.MM.YYYY",
+                          help=f"{fmt_d(DMIN)}–{fmt_d(DMAX)} arası. Geçmiş bilgiler bu tarihe göre hesaplanır.")
         h = st.slider("Sipariş saati", 0, 23, 14)
         promised = st.number_input("Söz verilen teslim süresi (gün)", 1, 90, int(round(med.promised_days)))
         ship_limit = st.number_input("Satıcının kargoya verme süresi (gün)", 0.0, 30.0,
@@ -171,9 +178,6 @@ with tab1:
         freight = st.number_input("Kargo ücreti (BRL)", 0.0, 1000.0, float(round(med.total_freight, 2)))
         weight = st.number_input("Toplam ağırlık (g)", 0.0, 50000.0, float(med.total_weight_g))
         volume = st.number_input("Toplam hacim (cm³)", 0.0, 1e6, float(med.total_volume_cm3))
-        with st.expander("Yoğunluk bilgisi (gelişmiş)"):
-            load7 = st.number_input("Son 7 günde platformdaki sipariş sayısı", 0.0, 1e5, float(med.platform_orders_7d))
-            sload30 = st.number_input("Satıcının son 30 gündeki sipariş sayısı", 0.0, 1e4, float(med.seller_orders_30d))
 
     st.markdown("##### Kargoya teslim bilgisi (Aşama 2)")
     teslim = st.checkbox("Gönderi kargoya teslim edildi; Aşama 2 tahmini de yapılsın", value=False)
@@ -181,25 +185,32 @@ with tab1:
     if teslim:
         k1, k2, k3 = st.columns(3)
         hd = k1.date_input("Kargoya teslim tarihi", d + timedelta(days=int(round(ship_limit)) or 1), min_value=d,
-                           format="DD.MM.YYYY")
+                           max_value=d + timedelta(days=90), format="DD.MM.YYYY")
         hh = k2.slider("Kargoya teslim saati", 0, 23, 14)
         approval = k3.number_input("Ödeme onay süresi (saat)", 0.0, 500.0, float(round(med.approval_hours, 1)))
-        handover_ts = max(datetime.combine(hd, time(hh)), datetime.combine(d, time(h)))
+        handover_ts = datetime.combine(hd, time(hh))
         gun = (handover_ts - datetime.combine(d, time(h))).total_seconds() / 86400
-        st.caption(f"Kargoya teslim süresi {tr_num(gun, 1)} gün; satıcıya tanınan süre {tr_num(ship_limit, 1)} gün "
-                   f"({'geç teslim' if gun > ship_limit else 'zamanında'}). Söz verilen tarihe kalan süre "
-                   f"{tr_num(promised - gun, 1)} gün.")
+        if gun >= 0:
+            st.caption(f"Kargoya teslim süresi {tr_num(gun, 1)} gün; satıcıya tanınan süre {tr_num(ship_limit, 1)} gün "
+                       f"({'geç teslim' if gun > ship_limit else 'zamanında'}). Söz verilen tarihe kalan süre "
+                       f"{tr_num(promised - gun, 1)} gün.")
 
     siparis = Siparis(
         seller_id=seller_id, seller_state=seller_state, customer_state=customer_state,
         ts=datetime.combine(d, time(h)), promised_days=promised, shipping_limit_days=ship_limit,
         category=category, payment_type=payment, installments=installments, n_items=n_items,
         price=price, freight=freight, weight_g=weight, volume_cm3=volume, distance_km=dist,
-        platform_orders_7d=load7, seller_orders_30d=sload30, approval_hours=approval, handover_ts=handover_ts,
+        approval_hours=approval, handover_ts=handover_ts,
     )
 
-    if st.button("Gecikme riskini hesapla", type="primary"):
-        frame = build_frame(L, siparis)
+    hatalar = check_inputs(siparis)
+    if not (DMIN <= d <= DMAX):  # tarih kutusu aralık dışı değeri yine de iletebilir
+        hatalar.insert(0, f"Sipariş tarihi {fmt_d(DMIN)} ile {fmt_d(DMAX)} arasında olmalıdır. Bu aralığın dışında "
+                          "geçmiş bilgiler ya da eğitim verisi yeterli değildir.")
+    for e in hatalar:
+        st.error(e)
+    if st.button("Gecikme riskini hesapla", type="primary", disabled=bool(hatalar)):
+        frame = build_frame(B, siparis)
         st.divider()
         r1, r2 = st.columns(2, gap="large")
         sonuc(r1, "Aşama 1", frame)
@@ -210,6 +221,26 @@ with tab1:
                 st.subheader(f"Aşama 2: {ASAMA_AD['Aşama 2']}")
                 st.info("Kargoya teslim bilgisi girildiğinde, aynı gönderinin bu aşamadaki risk skoru burada gösterilir.")
         aciklama_notu()
+        with st.expander("Hesaplanan geçmiş ve yoğunluk bilgileri"):
+            st.caption("Bu değerler kullanıcıdan istenmez; not defterindeki tanımlarla, yalnızca tahmin anından önce "
+                       "sonuçlanmış (geçmiş performans) ya da verilmiş (yoğunluk) siparişlerden hesaplanır.")
+            keys = ["platform_orders_7d", "seller_orders_30d", "seller_prev_orders", "seller_age_days",
+                    "seller_hist_late_rate", "seller_hist_avg_days", "seller_hist_n", "route_hist_late_rate",
+                    "route_hist_avg_days", "route_hist_n", "cstate_hist_late_rate", "cstate_hist_avg_days",
+                    "glob_hist_late_rate"]
+            def _v(k):
+                v = frame.iloc[0].get(k, np.nan)
+                if pd.isna(v):
+                    return "–"
+                if "late_rate" in k:
+                    return f"%{100 * v:.1f}".replace(".", ",")
+                return tr_num(v, 0) if ("_n" in k or "orders" in k or "prev" in k) else tr_num(v, 1)
+            tablo = pd.DataFrame({"Değişken": [tr(k) for k in keys],
+                                  "Aşama 1 (sipariş anı)": [_v(k) for k in keys],
+                                  "Aşama 2 (kargoya teslim anı)": [_v(k + "_h") if "hist" in k else "aynı" for k in keys]})
+            if not teslim:
+                tablo = tablo.drop(columns="Aşama 2 (kargoya teslim anı)")
+            st.dataframe(tablo, hide_index=True, width="stretch", height=35 * (len(tablo) + 1) + 3)
 
 # ================= 2) Veri setinden örnek sipariş =================
 with tab2:

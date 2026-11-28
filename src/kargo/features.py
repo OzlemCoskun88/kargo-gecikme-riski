@@ -132,8 +132,12 @@ def add_post_handover_features(df: pd.DataFrame) -> pd.DataFrame:
     """Senaryo B: kargoya teslim sonrası bilinen bilgiler (araştırma sorusu 4)."""
     df = df.copy()
     p = df[PURCHASE]
-    df["approval_hours"] = ((df.order_approved_at - p).dt.total_seconds() / 3600).clip(lower=0)
-    df["handover_days"] = ((df.order_delivered_carrier_date - p).dt.total_seconds() / 86400).clip(lower=0)
+    # Onay kargoya teslimden sonra kaydedilmişse (ya da eksikse) bu bilgi kargoya teslim anında
+    # bilinmez: onay süresi eksik değer olarak bırakılır (kırpma/düzeltme yapılmaz).
+    known = df.order_approved_at.notna() & (df.order_approved_at <= df.order_delivered_carrier_date)
+    df["approval_hours"] = ((df.order_approved_at - p).dt.total_seconds() / 3600).where(known)
+    # Kronolojik filtre (data.chronology_filter) sonrası kargoya teslim sipariş anından önce olamaz
+    df["handover_days"] = (df.order_delivered_carrier_date - p).dt.total_seconds() / 86400
     df["handover_late"] = (df.order_delivered_carrier_date > df.shipping_limit_date).astype(int)
     df["remaining_days_at_handover"] = (
         (df.order_estimated_delivery_date - df.order_delivered_carrier_date).dt.total_seconds() / 86400
@@ -146,8 +150,8 @@ def build_features(df: pd.DataFrame, all_orders: pd.DataFrame | None = None) -> 
     df = add_history_features(df)
     df = add_volume_features(df, all_orders)
     df = add_post_handover_features(df)
-    # Aşama 2'nin tahmin anı: kargoya teslim anı (hatalı kayıtlarda sipariş anından önce olamaz)
-    df[HANDOVER] = df[["order_delivered_carrier_date", PURCHASE]].max(axis=1)
+    # Aşama 2'nin tahmin anı: kargoya teslim anı (kronolojik filtre sonrası sipariş anından önce olamaz)
+    df[HANDOVER] = df["order_delivered_carrier_date"]
     df = add_history_features(df, asof=HANDOVER, suffix="_h")
     return df
 

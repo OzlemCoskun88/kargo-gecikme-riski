@@ -32,7 +32,8 @@ def time_split(df: pd.DataFrame, label_known: bool = True):
     return train, valid, test
 
 
-def make_preprocessor(num_features: list[str], scale: bool) -> ColumnTransformer:
+def make_preprocessor(num_features: list[str], scale: bool, cat_features: list[str] | None = None) -> ColumnTransformer:
+    cat_features = CAT_FEATURES if cat_features is None else cat_features
     num_steps = [("impute", SimpleImputer(strategy="median"))]
     if scale:
         num_steps.append(("scale", StandardScaler()))
@@ -42,7 +43,7 @@ def make_preprocessor(num_features: list[str], scale: bool) -> ColumnTransformer
                                  sparse_output=False)),
     ])
     return ColumnTransformer(
-        [("num", Pipeline(num_steps), num_features), ("cat", cat, CAT_FEATURES)],
+        [("num", Pipeline(num_steps), num_features), ("cat", cat, cat_features)],
         verbose_feature_names_out=False,
     )
 

@@ -62,6 +62,27 @@ def all_orders_table(t: dict[str, pd.DataFrame]) -> pd.DataFrame:
         main, left_on="order_id", right_index=True, how="left")
 
 
+def chronology_filter(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Kronolojik tutarlılık: sipariş <= kargoya teslim <= müşteriye teslim olmalıdır.
+
+    Bu sıralamayı bozan siparişler analizden çıkarılır (sayıları döndürülür). Ödeme onayının
+    kargoya teslimden SONRA kaydedildiği siparişler çıkarılmaz; bu siparişlerde onay bilgisi
+    kargoya teslim anında bilinmediği için onay süresi eksik değer olarak işlenir
+    (bkz. features.add_post_handover_features).
+    """
+    P, A, C, D = ("order_purchase_timestamp", "order_approved_at",
+                  "order_delivered_carrier_date", "order_delivered_customer_date")
+    c_before_p = df[C] < df[P]
+    d_before_c = df[D] < df[C]
+    bad = c_before_p | d_before_c
+    rep = {"baslangic": int(len(df)), "kargo_siparisten_once": int(c_before_p.sum()),
+           "musteri_kargodan_once": int(d_before_c.sum()), "cikarilan": int(bad.sum()),
+           "kalan": int((~bad).sum()), "onay_eksik": int(df[A].isna().sum()),
+           "onay_kargodan_sonra": int((df[A] > df[C])[~bad].sum()),
+           "onay_siparisten_once": int((df[A] < df[P]).sum())}
+    return df[~bad].reset_index(drop=True), rep
+
+
 def build_order_table(t: dict[str, pd.DataFrame]) -> pd.DataFrame:
     orders = t["orders"]
     # Yalnızca teslim edilmiş ve teslim tarihi bilinen siparişler (hedef tanımlanabilir olanlar)
